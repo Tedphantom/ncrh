@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NCRH Admin Dashboard</title>
+  <style>
+    :root {
+      --bg: #0a0e27;
+      --bg-2: #0f1535;
+      --bg-3: #1a1f3a;
+      --text: #e8eef2;
+      --text-2: #a1aec4;
+      --accent-primary: #3b82f6;
+      --accent-secondary: #8b5cf6;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --info: #06b6d4;
+    }
+    
+    * { box-sizing: border-box; }
+    
+    html, body { margin: 0; padding: 0; }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+      background: linear-gradient(135deg, var(--bg) 0%, var(--bg-2) 50%, var(--bg-3) 100%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    .page {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 32px 24px;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 32px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .badge {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+      color: white;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 1.5rem;
+      box-shadow: 0 12px 32px rgba(59, 130, 246, 0.3);
+    }
+
+    .brand h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin: 0;
+      background: linear-gradient(135deg, var(--text), var(--text-2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .brand p {
+      margin: 4px 0 0;
+      color: var(--text-2);
+      font-size: 0.95rem;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    #adminInfo {
+      display: none;
+      align-items: center;
+      gap: 12px;
+      background: rgba(59, 130, 246, 0.08);
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: 1px solid rgba(59, 130, 246, 0.2);
+      backdrop-filter: blur(4px);
+    }
+
+    #adminInfo .user {
+      font-weight: 600;
+      color: var(--accent-primary);
+      font-size: 0.95rem;
+    }
+
+    .back-link {
+      color: var(--accent-primary);
+      text-decoration: none;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.3s ease;
+      padding: 8px 12px;
+      border-radius: 8px;
+    }
+
+    .back-link:hover {
+      background: rgba(59, 130, 246, 0.1);
+      transform: translateX(-4px);
+    }
+
+    /* Grid */
+    .grid {
+      display: grid;
+      gap: 24px;
+    }
+
+    /* Panels */
+    .panel {
+      background: rgba(15, 21, 53, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 20px;
+      padding: 28px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+      transition: all 0.3s ease;
+    }
+
+    .panel:hover {
+      border-color: rgba(59, 130, 246, 0.2);
+      box-shadow: 0 20px 80px rgba(59, 130, 246, 0.1);
+    }
+
+    /* Auth Card */
+    .auth-card {
+      max-width: 420px;
+    }
+
+    .auth-card h2 {
+      font-size: 1.5rem;
+      margin: 0 0 8px 0;
+      font-weight: 700;
+    }
+
+    .auth-card .hint {
+      color: var(--text-2);
+      font-size: 0.95rem;
+      line-height: 1.6;
+      margin-bottom: 20px;
+    }
+
+    .auth-card input {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(10, 14, 39, 0.8);
+      color: var(--text);
+      margin-bottom: 12px;
+      font-size: 0.95rem;
+      transition: all 0.3s ease;
+      outline: none;
+    }
+
+    .auth-card input:focus {
+      border-color: var(--accent-primary);
+      background: rgba(10, 14, 39, 0.95);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+
+    .auth-card input::placeholder {
+      color: rgba(255, 255, 255, 0.4);
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 20px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 14px 24px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.95rem;
+      transition: all 0.3s ease;
+      outline: none;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+      color: white;
+      box-shadow: 0 8px 24px rgba(59, 130, 246, 0.3);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 32px rgba(59, 130, 246, 0.4);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.15);
+    }
+
+    .msg {
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-top: 16px;
+      display: none;
+      font-size: 0.95rem;
+      backdrop-filter: blur(4px);
+      border: 1px solid;
+    }
+
+    .msg.success {
+      display: block;
+      background: rgba(16, 185, 129, 0.1);
+      border-color: rgba(16, 185, 129, 0.3);
+      color: #86efac;
+    }
+
+    .msg.error {
+      display: block;
+      background: rgba(239, 68, 68, 0.1);
+      border-color: rgba(239, 68, 68, 0.3);
+      color: #fca5a5;
+    }
+
+    /* Dashboard */
+    .dashboard-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .dashboard-header h2 {
+      font-size: 1.5rem;
+      margin: 0;
+      font-weight: 700;
+    }
+
+    .dashboard-header p {
+      color: var(--text-2);
+      margin: 4px 0 0;
+      font-size: 0.95rem;
+    }
+
+    .dashboard-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* Stats */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .stat {
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(139, 92, 246, 0.05));
+      border: 1px solid rgba(59, 130, 246, 0.2);
+      border-radius: 16px;
+      padding: 20px;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.3s ease;
+    }
+
+    .stat::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      right: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.05) 0%, transparent 70%);
+      animation: float 8s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translate(0, 0); }
+      50% { transform: translate(20px, -20px); }
+    }
+
+    .stat:hover {
+      border-color: rgba(59, 130, 246, 0.4);
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.15), rgba(139, 92, 246, 0.1));
+      transform: translateY(-6px);
+      box-shadow: 0 20px 50px rgba(59, 130, 246, 0.15);
+    }
+
+    .stat-icon {
+      font-size: 1.5rem;
+      margin-bottom: 8px;
+      opacity: 0.8;
+    }
+
+    .stat-label {
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: var(--text-2);
+      font-size: 0.75rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .stat-value {
+      font-size: 2.5rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Appointments */
+    .appointments {
+      display: grid;
+      gap: 16px;
+    }
+
+    .appointment-card {
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: linear-gradient(135deg, rgba(26, 31, 58, 0.6), rgba(15, 21, 53, 0.4));
+      border-radius: 16px;
+      padding: 20px;
+      transition: all 0.3s ease;
+      backdrop-filter: blur(4px);
+    }
+
+    .appointment-card:hover {
+      border-color: rgba(59, 130, 246, 0.3);
+      background: linear-gradient(135deg, rgba(26, 31, 58, 0.8), rgba(15, 21, 53, 0.6));
+      transform: translateY(-8px);
+      box-shadow: 0 20px 60px rgba(59, 130, 246, 0.15);
+    }
+
+    .appointment-card h3 {
+      font-size: 1.1rem;
+      margin: 0 0 8px 0;
+      font-weight: 700;
+    }
+
+    .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      border: 1px solid;
+      backdrop-filter: blur(4px);
+      transition: all 0.3s ease;
+    }
+
+    .pill.pending {
+      background: rgba(245, 158, 11, 0.1);
+      border-color: rgba(245, 158, 11, 0.3);
+      color: #fbbf24;
+    }
+
+    .pill.confirmed {
+      background: rgba(16, 185, 129, 0.1);
+      border-color: rgba(16, 185, 129, 0.3);
+      color: #86efac;
+    }
+
+    .pill.completed {
+      background: rgba(59, 130, 246, 0.1);
+      border-color: rgba(59, 130, 246, 0.3);
+      color: #93c5fd;
+    }
+
+    .pill.cancelled {
+      background: rgba(239, 68, 68, 0.1);
+      border-color: rgba(239, 68, 68, 0.3);
+      color: #fca5a5;
+    }
+
+    .muted {
+      color: var(--text-2);
+      font-size: 0.9rem;
+    }
+
+    .appointment-details {
+      margin-top: 12px;
+      color: var(--text-2);
+      font-size: 0.9rem;
+      line-height: 1.6;
+    }
+
+    .appointment-controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+
+    .status-select {
+      border-radius: 10px;
+      border: 1px solid rgba(59, 130, 246, 0.2);
+      background: rgba(10, 14, 39, 0.8);
+      color: var(--text);
+      padding: 10px 14px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-weight: 500;
+    }
+
+    .status-select:focus {
+      outline: none;
+      border-color: var(--accent-primary);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+
+    .status-select:hover {
+      border-color: var(--accent-primary);
+    }
+
+    #authPanel[hidden] {
+      opacity: 0;
+      height: 0;
+      padding: 0;
+      margin: 0;
+      overflow: hidden;
+      transition: all 0.3s ease;
+    }
+
+    @media (max-width: 768px) {
+      .page {
+        padding: 20px 16px;
+      }
+
+      .topbar {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 16px;
+      }
+
+      .stats {
+        grid-template-columns: 1fr;
+      }
+
+      .stat-value {
+        font-size: 2rem;
+      }
+
+      .appointment-card {
+        padding: 16px;
+      }
+
+      .row {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .appointment-controls {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="topbar">
+      <div class="brand">
+        <div class="badge">N</div>
+        <div>
+          <h1>NCRH Admin Dashboard</h1>
+          <p>Manage appointments from Firebase Firestore.</p>
+        </div>
+      </div>
+      <div class="header-right">
+        <div id="adminInfo"><div class="user" id="adminEmail"></div></div>
+        <a href="index.html" class="back-link">← Back to site</a>
+      </div>
+    </header>
+
+    <section class="grid">
+      <article class="panel auth-card" id="authPanel">
+        <h2>Admin sign in</h2>
+        <p class="hint">Create your first admin account in Firebase Console → Authentication → Email/Password, then sign in here.</p>
+        <input id="emailInput" type="email" placeholder="Admin email" />
+        <input id="passwordInput" type="password" placeholder="Password" />
+        <div class="btn-group">
+          <button class="btn btn-primary" onclick="signInAdmin()">Sign in</button>
+          <button class="btn btn-secondary" onclick="signOutAdmin()">Sign out</button>
+        </div>
+        <div id="authMsg" class="msg"></div>
+      </article>
+
+      <article class="panel" id="dashboardPanel" hidden>
+        <div class="dashboard-header">
+          <div>
+            <h2>Appointment overview</h2>
+            <p>Live updates from Firestore. Update each status as you confirm or complete visits.</p>
+          </div>
+          <div class="dashboard-actions">
+            <button class="btn btn-secondary" onclick="signOutAdmin()">Sign out</button>
+          </div>
+        </div>
+
+        <div class="stats">
+          <div class="stat">
+            <div class="stat-icon">📋</div>
+            <div class="stat-label">Total</div>
+            <div id="totalCount" class="stat-value">0</div>
+          </div>
+          <div class="stat">
+            <div class="stat-icon">⏳</div>
+            <div class="stat-label">Pending</div>
+            <div id="pendingCount" class="stat-value">0</div>
+          </div>
+          <div class="stat">
+            <div class="stat-icon">✓</div>
+            <div class="stat-label">Confirmed</div>
+            <div id="confirmedCount" class="stat-value">0</div>
+          </div>
+          <div class="stat">
+            <div class="stat-icon">✓✓</div>
+            <div class="stat-label">Completed</div>
+            <div id="completedCount" class="stat-value">0</div>
+          </div>
+          <div class="stat">
+            <div class="stat-icon">✖</div>
+            <div class="stat-label">Cancelled</div>
+            <div id="cancelledCount" class="stat-value">0</div>
+          </div>
+        </div>
+
+        <article class="panel">
+          <div class="dashboard-header">
+            <div>
+              <h2>Cancelled applications</h2>
+              <p>Review appointments that were marked cancelled in Firestore.</p>
+            </div>
+          </div>
+          <div class="appointments" id="cancelledList"></div>
+        </article>
+
+        <div class="appointments" id="appointmentsList" style="margin-top:24px;"></div>
+      </article>
+    </section>
+  </main>
+
+  <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-auth-compat.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore-compat.js"></script>
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyDDMdJqg_1MsmDlPKPhEsybSw1WFxqYbaY",
+      authDomain: "ncrh-b3b79.firebaseapp.com",
+      projectId: "ncrh-b3b79",
+      storageBucket: "ncrh-b3b79.firebasestorage.app",
+      messagingSenderId: "1064960262061",
+      appId: "1:1064960262061:web:6ccf29ee73453befb52b24",
+      measurementId: "G-2HMYKDWYRG"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+    const EMAILJS_PUBLIC_KEY = 'YOUR_EMAILJS_PUBLIC_KEY';
+    const EMAILJS_SERVICE_ID = 'YOUR_EMAILJS_SERVICE_ID';
+    const EMAILJS_TEMPLATE_ID = 'YOUR_EMAILJS_TEMPLATE_ID';
+
+    if (window.emailjs) {
+      emailjs.init(EMAILJS_PUBLIC_KEY);
+    }
+
+    const authMsg = document.getElementById('authMsg');
+    const dashboardPanel = document.getElementById('dashboardPanel');
+    const authPanel = document.getElementById('authPanel');
+    const adminEmailEl = document.getElementById('adminEmail');
+
+    function showMessage(text, type) {
+      authMsg.textContent = text;
+      authMsg.className = 'msg ' + (type || '');
+    }
+
+    function setDashboardVisible(show) {
+      dashboardPanel.hidden = !show;
+      if (authPanel) authPanel.hidden = show;
+      const adminInfo = document.getElementById('adminInfo');
+      if (adminInfo) adminInfo.style.display = show ? 'flex' : 'none';
+    }
+
+    async function signInAdmin() {
+      const email = document.getElementById('emailInput').value.trim().toLowerCase();
+      const password = document.getElementById('passwordInput').value;
+
+      if (!email || !password) {
+        showMessage('Enter both your admin email and password.', 'error');
+        return;
+      }
+
+      try {
+        showMessage('Signing in...', '');
+        await auth.signInWithEmailAndPassword(email, password);
+      } catch (error) {
+        showMessage(error.message || 'Unable to sign in.', 'error');
+      }
+    }
+
+    function signOutAdmin() {
+      auth.signOut().catch(() => {});
+      setDashboardVisible(false);
+      const e = document.getElementById('emailInput');
+      const p = document.getElementById('passwordInput');
+      if (e) e.value = '';
+      if (p) p.value = '';
+      if (adminEmailEl) adminEmailEl.textContent = '';
+      showMessage('You have signed out.', '');
+    }
+
+    auth.onAuthStateChanged((user) => {
+      if (user) {
+        setDashboardVisible(true);
+        if (adminEmailEl) adminEmailEl.textContent = user.email || 'Admin';
+        showMessage('You are signed in as ' + user.email, 'success');
+        loadAppointments();
+      } else {
+        setDashboardVisible(false);
+        showMessage('Sign in with your Firebase admin account to view appointments.', '');
+      }
+    });
+
+    function statusClass(status) {
+      return (status || 'Pending').toLowerCase();
+    }
+
+    function formatDate(value) {
+      if (!value) return 'Not set';
+      const date = value.toDate ? value.toDate() : new Date(value);
+      return date.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+    }
+
+    function renderAppointments(snapshot) {
+      const list = document.getElementById('appointmentsList');
+      const totalCount = document.getElementById('totalCount');
+      const pendingCount = document.getElementById('pendingCount');
+      const confirmedCount = document.getElementById('confirmedCount');
+      const completedCount = document.getElementById('completedCount');
+
+      const docs = snapshot.docs || [];
+      let pending = 0;
+      let confirmed = 0;
+      let completed = 0;
+      let cancelled = 0;
+
+      docs.forEach((doc) => {
+        const data = doc.data();
+        const status = (data.status || 'Pending').toLowerCase();
+        if (status === 'pending') pending += 1;
+        if (status === 'confirmed') confirmed += 1;
+        if (status === 'completed') completed += 1;
+        if (status === 'cancelled') cancelled += 1;
+      });
+
+      totalCount.textContent = docs.length;
+      pendingCount.textContent = pending;
+      confirmedCount.textContent = confirmed;
+      completedCount.textContent = completed;
+      document.getElementById('cancelledCount').textContent = cancelled;
+
+      const cancelledList = document.getElementById('cancelledList');
+      const cancelledDocs = docs.filter((doc) => (doc.data().status || 'Pending').toLowerCase() === 'cancelled');
+
+      if (!docs.length) {
+        list.innerHTML = '<div class="appointment-card"><h3>No appointments yet.</h3><p class="muted">Patients will appear here as soon as they submit the booking form.</p></div>';
+        cancelledList.innerHTML = '<div class="appointment-card"><h3>No cancelled applications.</h3><p class="muted">Cancelled appointments will appear here once a status is updated to cancelled.</p></div>';
+        return;
+      }
+
+      if (!cancelledDocs.length) {
+        cancelledList.innerHTML = '<div class="appointment-card"><h3>No cancelled applications.</h3><p class="muted">Cancelled appointments will appear here once a status is updated to cancelled.</p></div>';
+      } else {
+        cancelledList.innerHTML = cancelledDocs.map((doc) => {
+          const data = doc.data();
+          return `
+            <article class="appointment-card">
+              <div class="row">
+                <div>
+                  <h3>${data.patientName || 'Unnamed patient'}</h3>
+                  <p class="muted">${data.service || 'General appointment'} • ${data.patientPhone || 'No phone'} • ${data.patientEmail || 'No email'}</p>
+                </div>
+                <span class="pill cancelled">Cancelled</span>
+              </div>
+              <div class="appointment-details">
+                <strong>Preferred date:</strong> ${formatDate(data.appointmentDate)} at ${data.appointmentTime || 'TBD'}<br>
+                <strong>Submitted:</strong> ${formatDate(data.createdAt)} ${data.createdAt?.toDate ? data.createdAt.toDate().toLocaleTimeString('en-GB') : ''}
+                ${data.notes ? '<br><strong>Notes:</strong> ' + data.notes : ''}
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      list.innerHTML = docs.map((doc) => {
+        const data = doc.data();
+        const status = data.status || 'Pending';
+        const created = data.createdAt?.toDate ? data.createdAt.toDate() : new Date();
+        return `
+          <article class="appointment-card">
+            <div class="row">
+              <div>
+                <h3>${data.patientName || 'Unnamed patient'}</h3>
+                <p class="muted">${data.service || 'General appointment'} • ${data.patientPhone || 'No phone'} • ${data.patientEmail || 'No email'}</p>
+              </div>
+              <span class="pill ${statusClass(status)}">${status}</span>
+            </div>
+            <div class="appointment-details">
+              <strong>Preferred date:</strong> ${formatDate(data.appointmentDate)} at ${data.appointmentTime || 'TBD'}<br>
+              <strong>Submitted:</strong> ${created.toLocaleString('en-GB')}
+              ${data.notes ? '<br><strong>Notes:</strong> ' + data.notes : ''}
+            </div>
+            <div class="appointment-controls">
+              <label style="display:flex; align-items:center; gap:8px; font-size:.9rem; font-weight:600;">
+                Update status
+                <select class="status-select" onchange="updateStatus('${doc.id}', this.value)">
+                  <option value="Pending" ${status === 'Pending' ? 'selected' : ''}>Pending</option>
+                  <option value="Confirmed" ${status === 'Confirmed' ? 'selected' : ''}>Confirmed</option>
+                  <option value="Completed" ${status === 'Completed' ? 'selected' : ''}>Completed</option>
+                  <option value="Cancelled" ${status === 'Cancelled' ? 'selected' : ''}>Cancelled</option>
+                </select>
+              </label>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function loadAppointments() {
+      db.collection('appointments').orderBy('createdAt', 'desc').onSnapshot((snapshot) => {
+        renderAppointments(snapshot);
+      }, () => {
+        document.getElementById('appointmentsList').innerHTML = '<div class="appointment-card"><h3>Unable to load appointments.</h3><p class="muted">Check your Firestore rules and connection.</p></div>';
+      });
+    }
+
+    async function sendStatusNotification(patientEmail, patientName, status) {
+      if (!patientEmail || !window.emailjs) return false;
+      if (!EMAILJS_SERVICE_ID || !EMAILJS_TEMPLATE_ID ||
+          EMAILJS_SERVICE_ID.includes('YOUR_') || EMAILJS_TEMPLATE_ID.includes('YOUR_')) {
+        return false;
+      }
+
+      const statusMessage = {
+        Confirmed: 'Your appointment has been confirmed. Please keep your phone nearby for the next update.',
+        Completed: 'Your appointment has been completed. Thank you for choosing Nyahururu County Referral Hospital.',
+        Cancelled: 'Your appointment was cancelled. Please contact the hospital if you need help or want to reschedule.'
+      }[status] || 'Your appointment status has been updated.';
+
+      await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
+        to_email: patientEmail,
+        patient_name: patientName || 'Patient',
+        status: status,
+        message: statusMessage,
+        hospital_name: 'Nyahururu County Referral Hospital'
+      });
+
+      return true;
+    }
+
+    window.updateStatus = async function(id, status) {
+      try {
+        const docRef = db.collection('appointments').doc(id);
+        const snap = await docRef.get();
+        const current = snap.exists ? snap.data() : {};
+
+        await docRef.update({ status });
+
+        const shouldNotify = ['Confirmed', 'Completed', 'Cancelled'].includes(status) && current.patientEmail;
+        if (shouldNotify) {
+          try {
+            await sendStatusNotification(current.patientEmail, current.patientName, status);
+            showMessage('Status updated. A notification email was sent to ' + current.patientEmail + '.', 'success');
+          } catch (emailError) {
+            console.error('Status email failed:', emailError);
+            showMessage('Status updated, but the email notification could not be sent.', 'error');
+          }
+        } else {
+          showMessage('Status updated successfully.', 'success');
+        }
+      } catch (error) {
+        console.error('Unable to update status:', error);
+        alert('Unable to update status: ' + error.message);
+      }
+    };
+  </script>
+</body>
+</html>

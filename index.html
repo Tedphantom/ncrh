@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nyahururu County Referral Hospital</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Raleway:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green: #1a6b3c;
+    --green-light: #25a058;
+    --green-dark: #0f4225;
+    --gold: #c8a84b;
+    --gold-light: #e8c76b;
+    --white: #f9f9f5;
+    --dark: #0d1f14;
+    --gray: #e8ede9;
+    --text: #1a2a1e;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'Raleway', 'Segoe UI', Arial, sans-serif; color: var(--text); background: var(--white); overflow-x: hidden; }
+
+  /* ===== NAVBAR ===== */
+  nav {
+    position: fixed; top: 0; width: 100%; z-index: 9999;
+    background: rgba(10, 30, 16, 0.95);
+    backdrop-filter: blur(10px);
+    padding: 0 2rem;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 70px;
+    border-bottom: 1px solid rgba(200, 168, 75, 0.3);
+  }
+  .nav-logo {
+    display: flex; align-items: center; gap: 12px;
+    text-decoration: none;
+  }
+  .logo-icon {
+    width: 44px; height: 44px; background: var(--gold);
+    border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font-family: 'Playfair Display', serif;
+    font-size: 18px; font-weight: 700; color: var(--dark);
+  }
+  .logo-text { display: flex; flex-direction: column; }
+  .logo-text strong { color: var(--white); font-size: 14px; letter-spacing: 1px; }
+  .logo-text span { color: var(--gold); font-size: 10px; letter-spacing: 2px; text-transform: uppercase; }
+
+  .nav-links { display: flex; align-items: center; gap: 1rem; list-style: none; }
+  .nav-links a {
+    color: rgba(249,249,245,0.85); text-decoration: none;
+    font-size: 13px; letter-spacing: 1px; text-transform: uppercase;
+    transition: color 0.3s;
+  }
+  .nav-links a:hover { color: var(--gold); }
+  .nav-cta {
+    background: var(--gold); color: var(--dark) !important;
+    padding: 8px 18px; border-radius: 4px;
+    font-weight: 600 !important;
+  }
+  .nav-cta:hover { background: var(--gold-light); color: var(--dark) !important; }
+  .nav-email {
+    background: transparent; border: 1px solid rgba(255,255,255,0.35);
+    color: rgba(255,255,255,0.9); padding: 8px 18px;
+    border-radius: 4px; transition: all 0.3s;
+  }
+  .nav-email:hover { background: rgba(255,255,255,0.12); color: white; border-color: rgba(255,255,255,0.65); }
+
+  /* Hamburger */
+  .hamburger {
+    display: none; flex-direction: column; gap: 5px; cursor: pointer;
+    background: none; border: none; padding: 5px;
+  }
+  .hamburger span {
+    display: block; width: 26px; height: 2px; background: var(--white);
+    transition: all 0.3s;
+  }
+  .hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+  .hamburger.open span:nth-child(2) { opacity: 0; }
+  .hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+  .mobile-menu {
+    display: none; position: fixed; top: 70px; left: 0; right: 0;
+    background: rgba(10, 30, 16, 0.98);
+    padding: 1.5rem 2rem; z-index: 9998;
+    border-bottom: 1px solid rgba(200,168,75,0.3);
+    transform: translateY(-110%);
+    transition: transform 0.35s ease;
+  }
+  .mobile-menu.open { transform: translateY(0); }
+  .mobile-menu ul { list-style: none; display: flex; flex-direction: column; gap: 1rem; }
+  .mobile-menu a {
+    color: var(--white); text-decoration: none; font-size: 15px;
+    letter-spacing: 1px; text-transform: uppercase; padding: 0.5rem 0;
+    display: block; border-bottom: 1px solid rgba(255,255,255,0.07);
+    transition: color 0.3s;
+  }
+  .mobile-menu a:hover { color: var(--gold); }
+
+  .email-popup-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.7);
+    display: none; align-items: center; justify-content: center;
+    z-index: 10001; padding: 1.25rem;
+  }
+  .email-popup-overlay.active { display: flex; }
+  .email-popup {
+    width: 100%; max-width: 520px; background: white;
+    border-radius: 16px; box-shadow: 0 28px 80px rgba(0,0,0,0.25);
+    padding: 2rem; position: relative; color: var(--dark);
+  }
+  .email-popup h3 {
+    font-family: 'Playfair Display', serif; margin-bottom: 0.5rem;
+    color: var(--green-dark); font-size: 1.8rem;
+  }
+  .email-popup p { color: #555; margin-bottom: 1.25rem; line-height: 1.75; }
+  .close-popup {
+    position: absolute; top: 18px; right: 18px; width: 38px;
+    height: 38px; border: none; background: rgba(15,66,37,0.08);
+    border-radius: 50%; color: var(--green-dark); font-size: 18px;
+    cursor: pointer;
+  }
+  .email-popup form { display: grid; gap: 1rem; }
+  .email-popup input,
+  .email-popup textarea {
+    width: 100%; border: 1px solid rgba(0,0,0,0.12);
+    border-radius: 10px; padding: 14px 15px; font-size: 14px;
+    font-family: 'Raleway', sans-serif; color: var(--dark);
+  }
+  .email-popup textarea { min-height: 130px; resize: vertical; }
+  .email-popup input::placeholder,
+  .email-popup textarea::placeholder { color: rgba(85,85,85,0.7); }
+  .notification-toast {
+    position: fixed; right: 16px; bottom: 16px; z-index: 10002;
+    max-width: min(92vw, 360px); padding: 14px 16px;
+    border-radius: 12px; box-shadow: 0 18px 40px rgba(0,0,0,0.18);
+    background: rgba(10, 30, 16, 0.98); color: #fff;
+    border-left: 4px solid var(--gold); opacity: 0; transform: translateY(12px);
+    pointer-events: none; transition: opacity 0.25s ease, transform 0.25s ease;
+    font-size: 14px; line-height: 1.45;
+  }
+  .notification-toast.show { opacity: 1; transform: translateY(0); }
+  .notification-toast.success {
+    background: #effaf4; color: var(--green-dark); border-left-color: #25a058;
+  }
+  .notification-toast.error {
+    background: #fff5f5; color: #7f1d1d; border-left-color: #d64545;
+  }
+  .status-card {
+    background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 16px; padding: 1rem; color: #fff;
+  }
+  .status-card h3 {
+    font-family: 'Playfair Display', serif; font-size: 1.15rem; margin-bottom: 0.35rem;
+  }
+  .status-card p { color: rgba(255,255,255,0.78); font-size: 0.95rem; line-height: 1.5; }
+  .status-check-row { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 0.9rem; }
+  .status-check-row input {
+    flex: 1 1 260px; min-width: 0; border-radius: 10px; border: 1px solid rgba(255,255,255,0.18);
+    background: rgba(255,255,255,0.95); color: var(--dark); padding: 12px 14px; font: inherit;
+  }
+  .status-check-row button {
+    border: none; border-radius: 10px; padding: 0 18px; background: var(--gold); color: var(--dark);
+    font-weight: 700; cursor: pointer; text-transform: uppercase; letter-spacing: 1px;
+  }
+  .status-result {
+    margin-top: 1rem; padding: 0.95rem; border-radius: 12px; border: 1px solid rgba(255,255,255,0.12);
+    background: rgba(255,255,255,0.06); display: none;
+  }
+  .status-result.active { display: block; }
+  .status-pill {
+    display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 999px;
+    font-size: 0.88rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em;
+    background: rgba(200,168,75,0.15); color: var(--gold-light); border: 1px solid rgba(200,168,75,0.25);
+  }
+  .status-pill.confirmed { background: rgba(37, 160, 88, 0.12); color: #b8f1d0; border-color: rgba(37, 160, 88, 0.25); }
+  .status-pill.completed { background: rgba(37, 160, 88, 0.18); color: #d8ffe8; border-color: rgba(37, 160, 88, 0.35); }
+  .status-pill.cancelled { background: rgba(214, 69, 69, 0.12); color: #ffd3d3; border-color: rgba(214, 69, 69, 0.25); }
+  .submit-email {
+    width: fit-content; padding: 12px 22px; border: none;
+    border-radius: 8px; background: var(--gold); color: var(--dark);
+    font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
+    cursor: pointer;
+  }
+  .submit-email:hover { background: var(--gold-light); transform: translateY(-1px); }
+
+  /* ===== HERO ===== */
+  .hero {
+    height: 100vh; position: relative; overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .hero-slides { position: absolute; inset: 0; }
+  .slide {
+    position: absolute; inset: 0;
+    background-size: cover; background-position: center;
+    opacity: 0; transition: opacity 1.5s ease;
+  }
+  .slide.active { opacity: 1; }
+  .slide-1 { background-image: linear-gradient(135deg, rgba(10,40,20,0.75) 0%, rgba(15,66,37,0.6) 100%), url('https://images.unsplash.com/photo-1586773860418-d37222d8fce3?w=900&q=60'); }
+  .slide-2 { background-image: linear-gradient(135deg, rgba(10,30,16,0.8) 0%, rgba(20,80,45,0.65) 100%), url('https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?w=900&q=60'); }
+  .slide-3 { background-image: linear-gradient(135deg, rgba(0,25,10,0.8) 0%, rgba(15,66,37,0.7) 100%), url('https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=900&q=60'); }
+  .slide-4 { background-image: linear-gradient(135deg, rgba(10,30,16,0.75) 0%, rgba(200,168,75,0.15) 100%), url('https://images.unsplash.com/photo-1551190822-a9333d879b1f?w=900&q=60'); }
+
+  .hero-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.2); }
+  .hero-content {
+    position: relative; z-index: 2; text-align: center; color: white;
+    padding: 0 1.5rem; max-width: 900px;
+    animation: heroFadeIn 1.2s ease forwards;
+  }
+  @keyframes heroFadeIn { from { opacity:0; transform: translateY(30px); } to { opacity:1; transform: translateY(0); } }
+  .hero-badge {
+    display: inline-block; border: 1px solid var(--gold);
+    color: var(--gold); font-size: 11px; letter-spacing: 3px;
+    text-transform: uppercase; padding: 6px 20px; margin-bottom: 1.5rem;
+    border-radius: 2px;
+  }
+  .hero h1 {
+    font-family: 'Playfair Display', 'Georgia', serif;
+    font-size: clamp(2.2rem, 5vw, 4rem);
+    line-height: 1.15; margin-bottom: 1rem;
+    text-shadow: 0 2px 20px rgba(0,0,0,0.4);
+  }
+  .hero h1 span { color: var(--gold); }
+  .hero p {
+    font-size: clamp(1rem, 2vw, 1.2rem); font-weight: 300;
+    opacity: 0.9; max-width: 600px; margin: 0 auto 2.5rem;
+    line-height: 1.8;
+  }
+  .hero-btns { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+  .btn-primary {
+    background: var(--gold); color: var(--dark);
+    padding: 14px 32px; border-radius: 4px; text-decoration: none;
+    font-weight: 700; font-size: 13px; letter-spacing: 1px; text-transform: uppercase;
+    transition: all 0.3s; border: 2px solid var(--gold);
+  }
+  .btn-primary:hover { background: var(--gold-light); transform: translateY(-2px); }
+  .btn-outline {
+    background: transparent; color: white;
+    padding: 14px 32px; border-radius: 4px; text-decoration: none;
+    font-weight: 600; font-size: 13px; letter-spacing: 1px; text-transform: uppercase;
+    border: 2px solid rgba(255,255,255,0.6); transition: all 0.3s;
+  }
+  .btn-outline:hover { border-color: white; background: rgba(255,255,255,0.1); }
+
+  .hero-dots { position: absolute; bottom: 2rem; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; z-index: 3; }
+  .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: rgba(255,255,255,0.4); border: none; cursor: pointer;
+    transition: all 0.3s; padding: 0;
+  }
+  .dot.active { background: var(--gold); width: 24px; border-radius: 4px; }
+
+  /* ===== STATS BAR ===== */
+  .stats-bar {
+    background: var(--green-dark); padding: 2rem;
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 2rem; text-align: center;
+  }
+  .stat-item { color: white; }
+  .stat-num { font-family: 'Playfair Display', serif; font-size: 2.5rem; color: var(--gold); }
+  .stat-label { font-size: 12px; letter-spacing: 2px; text-transform: uppercase; opacity: 0.7; margin-top: 4px; }
+
+  /* ===== SECTIONS ===== */
+  section { padding: 5rem 2rem; }
+  .section-header { text-align: center; margin-bottom: 3.5rem; }
+  .section-tag {
+    display: inline-block; color: var(--green-light); font-size: 11px;
+    letter-spacing: 3px; text-transform: uppercase; margin-bottom: 0.75rem;
+    font-weight: 600;
+  }
+  .section-header h2 {
+    font-family: 'Playfair Display', serif; font-size: clamp(1.8rem, 3vw, 2.8rem);
+    color: var(--green-dark); line-height: 1.2;
+  }
+  .section-header p { color: #555; max-width: 600px; margin: 1rem auto 0; line-height: 1.8; }
+  .divider {
+    width: 60px; height: 3px;
+    background: linear-gradient(90deg, var(--gold), var(--green-light));
+    margin: 1rem auto 0; border-radius: 2px;
+  }
+
+  /* ===== ABOUT ===== */
+  .about { background: var(--white); }
+  .about-grid {
+    max-width: 1100px; margin: 0 auto;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center;
+  }
+  .about-img {
+    border-radius: 8px; overflow: hidden; position: relative;
+    height: 420px;
+    background-image: url('https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=700&q=60');
+    background-size: cover; background-position: center;
+  }
+  .about-img::after {
+    content: ''; position: absolute; inset: 0;
+    border: 3px solid var(--gold); border-radius: 8px;
+    transform: translate(10px, 10px);
+  }
+  .about-text h2 {
+    font-family: 'Playfair Display', serif; font-size: 2.2rem;
+    color: var(--green-dark); line-height: 1.3; margin-bottom: 1rem;
+  }
+  .about-text h2 span { color: var(--green-light); }
+  .about-text p { color: #555; line-height: 1.9; margin-bottom: 1rem; }
+  .ceo-card {
+    display: flex; align-items: center; gap: 1rem;
+    background: var(--gray); padding: 1rem 1.25rem; border-radius: 8px;
+    margin-top: 1.5rem; border-left: 4px solid var(--gold);
+  }
+  .ceo-avatar {
+    width: 52px; height: 52px; border-radius: 50%;
+    background: var(--green); display: flex; align-items: center;
+    justify-content: center; color: white; font-size: 18px;
+    font-family: 'Playfair Display', serif; font-weight: 700; flex-shrink: 0;
+  }
+  .ceo-info strong { font-size: 14px; color: var(--green-dark); display: block; }
+  .ceo-info span { font-size: 12px; color: #777; }
+
+  /* ===== SERVICES ===== */
+  .services { background: var(--gray); }
+  .services-grid {
+    max-width: 1100px; margin: 0 auto;
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.5rem;
+  }
+  .service-card {
+    background: white; border-radius: 8px; padding: 2rem;
+    border: 1px solid rgba(0,0,0,0.08);
+    transition: all 0.3s; position: relative; overflow: hidden;
+  }
+  .service-card::before {
+    content: ''; position: absolute; bottom: 0; left: 0; right: 0;
+    height: 3px; background: linear-gradient(90deg, var(--gold), var(--green-light));
+    transform: scaleX(0); transition: transform 0.3s;
+  }
+  .service-card:hover { transform: translateY(-5px); box-shadow: 0 12px 40px rgba(0,0,0,0.12); }
+  .service-card:hover::before { transform: scaleX(1); }
+  .service-icon {
+    width: 52px; height: 52px; background: rgba(26,107,60,0.08);
+    border-radius: 8px; display: flex; align-items: center; justify-content: center;
+    font-size: 26px; margin-bottom: 1rem;
+  }
+  .service-card h3 { font-size: 1.05rem; color: var(--green-dark); margin-bottom: 0.6rem; font-weight: 600; }
+  .service-card p { font-size: 13.5px; color: #666; line-height: 1.7; }
+
+  /* ===== BOOKING FORM ===== */
+  .booking { background: #000; color: white; }
+  .booking .section-header h2 { color: white; }
+  .booking .section-tag { color: var(--gold-light); }
+  .booking-form {
+    max-width: 950px; margin: 0 auto;
+    background: #080808;
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 18px; padding: 2.5rem;
+    box-shadow: 0 24px 70px rgba(0,0,0,0.30);
+  }
+  .form-embed { border-radius: 16px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); }
+  .form-embed iframe {
+    width: 100%; min-height: 980px; border: none; background: #000;
+  }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-bottom: 1.25rem; }
+  .form-group { display: flex; flex-direction: column; gap: 8px; margin-bottom: 1.25rem; }
+  .form-group label { font-size: 12px; letter-spacing: 1.5px; text-transform: uppercase; color: rgba(255,255,255,0.85); font-weight: 700; }
+  .form-group input,
+  .form-group select,
+  .form-group textarea {
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 12px; padding: 14px 16px;
+    color: white; font-family: 'Raleway', sans-serif; font-size: 14px;
+    transition: border-color 0.3s, background 0.3s;
+    outline: none; width: 100%;
+  }
+  .form-group input:focus,
+  .form-group select:focus,
+  .form-group textarea:focus { border-color: rgba(255,215,95,0.9); background: rgba(255,255,255,0.2); }
+  .form-group select option { background: #183520; color: white; }
+  .form-group textarea { resize: vertical; min-height: 120px; }
+  .form-group input::placeholder,
+  .form-group textarea::placeholder { color: rgba(255,255,255,0.55); }
+  .submit-btn {
+    width: 100%; padding: 16px 20px;
+    background: linear-gradient(135deg, var(--gold), var(--gold-light));
+    color: var(--dark); border: none; border-radius: 12px;
+    font-weight: 700; font-size: 14px; letter-spacing: 1px; text-transform: uppercase;
+    cursor: pointer; transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .submit-btn:hover { transform: translateY(-2px); box-shadow: 0 18px 35px rgba(0,0,0,0.18); }
+  .form-note {
+    text-align: center; margin-top: 1rem;
+    font-size: 12px; color: rgba(255,255,255,0.75); line-height: 1.6;
+  }
+  .form-msg {
+    display: none; text-align: center; padding: 1rem;
+    border-radius: 12px; margin-top: 1rem;
+    font-weight: 600; font-size: 14px;
+  }
+  .form-msg.success { background: rgba(86,218,127,0.15); color: #dcffd8; border: 1px solid rgba(86,218,127,0.4); display: block; }
+  .form-msg.error { background: rgba(255,120,120,0.15); color: #ffe1e1; border: 1px solid rgba(255,120,120,0.4); display: block; }
+
+  /* ===== CONTACT ===== */
+  .contact { background: var(--white); }
+  .contact-grid {
+    max-width: 1100px; margin: 0 auto;
+    display: grid; grid-template-columns: 1fr 1.5fr; gap: 3rem;
+  }
+  .contact-info h3 { font-family: 'Playfair Display', serif; font-size: 1.6rem; color: var(--green-dark); margin-bottom: 1.5rem; }
+  .contact-item { display: flex; gap: 1rem; margin-bottom: 1.5rem; align-items: flex-start; }
+  .contact-icon {
+    width: 42px; height: 42px; background: rgba(26,107,60,0.08);
+    border-radius: 8px; display: flex; align-items: center;
+    justify-content: center; font-size: 20px; flex-shrink: 0;
+  }
+  .contact-item strong { font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: var(--green-light); display: block; margin-bottom: 3px; }
+  .contact-item p { font-size: 14px; color: #444; line-height: 1.6; }
+  .contact-item a { color: var(--green); text-decoration: none; }
+  .contact-item a:hover { color: var(--green-light); }
+  .map-container {
+    border-radius: 10px; overflow: hidden;
+    border: 1px solid rgba(0,0,0,0.1);
+    height: 380px; position: relative;
+    background: #e8ede9;
+  }
+  .map-container iframe { width: 100%; height: 100%; border: none; }
+
+  /* ===== FOOTER ===== */
+  footer {
+    background: var(--dark); color: rgba(255,255,255,0.7);
+    padding: 3rem 2rem 1.5rem;
+  }
+  .footer-grid {
+    max-width: 1100px; margin: 0 auto;
+    display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 3rem;
+    margin-bottom: 2rem;
+  }
+  .footer-brand p { font-size: 13px; line-height: 1.8; margin-top: 1rem; opacity: 0.6; max-width: 280px; }
+  .footer-col h4 { color: var(--gold); font-size: 12px; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 1rem; }
+  .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 0.6rem; }
+  .footer-col a { color: rgba(255,255,255,0.55); text-decoration: none; font-size: 13px; transition: color 0.3s; }
+  .footer-col a:hover { color: var(--gold); }
+  .footer-bottom {
+    border-top: 1px solid rgba(255,255,255,0.08); padding-top: 1.5rem;
+    text-align: center; font-size: 12px; color: rgba(255,255,255,0.3);
+    max-width: 1100px; margin: 0 auto;
+  }
+
+  /* ===== EMERGENCY BANNER ===== */
+  .emergency-banner {
+    background: #c0392b; color: white;
+    text-align: center; padding: 0.7rem 1rem;
+    font-size: 13px; letter-spacing: 0.5px;
+    position: fixed; top: 0; width: 100%; z-index: 10000;
+  }
+  .emergency-banner a { color: #ffe; font-weight: 700; text-decoration: none; }
+  nav { top: 36px !important; }
+  .mobile-menu { top: 106px !important; }
+
+  /* ===== SETUP BOX ===== */
+  .setup-box {
+    max-width: 750px; margin: 2rem auto 0;
+    background: rgba(200,168,75,0.12); border: 1px solid var(--gold);
+    border-radius: 8px; padding: 1.25rem 1.5rem; color: var(--gold-light);
+    font-size: 13px; line-height: 1.8;
+  }
+  .setup-box strong { color: var(--gold); display: block; margin-bottom: 0.5rem; font-size: 14px; }
+  .setup-box ol { padding-left: 1.2rem; }
+  .setup-box li { margin-bottom: 4px; }
+  .setup-box code {
+    background: rgba(0,0,0,0.3); padding: 2px 6px;
+    border-radius: 3px; font-size: 12px; color: #ffe;
+  }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 768px) {
+    .nav-links { display: none; }
+    .hamburger { display: flex; }
+    .mobile-menu { display: block; }
+    .form-row { grid-template-columns: 1fr; }
+    .about-grid { grid-template-columns: 1fr; }
+    .about-img { height: 260px; }
+    .contact-grid { grid-template-columns: 1fr; }
+    .footer-grid { grid-template-columns: 1fr; gap: 2rem; }
+    .booking-form { padding: 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Emergency Banner -->
+<div class="emergency-banner">
+  🚨 Emergency? Call us NOW: <a href="tel:+254721721109">+254 721 721109</a> &nbsp;|&nbsp; 24/7 Emergency Department Open
+</div>
+
+<!-- Navbar -->
+<nav>
+  <a href="#home" class="nav-logo">
+    <div class="logo-icon">N</div>
+    <div class="logo-text">
+      <strong>NCRH</strong>
+      <span>Nyahururu County Referral Hospital</span>
+    </div>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#services">Services</a></li>
+    <li><a href="#contact">Contact</a></li>
+    <li><a href="#" class="nav-email" onclick="openEmailPopup(); return false;">Email Us</a></li>
+    <li><a href="#booking" class="nav-cta">Book Appointment</a></li>
+  </ul>
+  <button class="hamburger" id="hamburger" aria-label="Toggle menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- Mobile Menu -->
+<div class="mobile-menu" id="mobileMenu">
+  <ul>
+    <li><a href="#about" onclick="closeMenu()">About Us</a></li>
+    <li><a href="#services" onclick="closeMenu()">Our Services</a></li>
+    <li><a href="#contact" onclick="closeMenu()">Contact</a></li>
+    <li><a href="#booking" onclick="closeMenu()">📅 Book Appointment</a></li>
+    <li><a href="#" onclick="openEmailPopup(); closeMenu()">Email Us</a></li>
+  </ul>
+</div>
+
+<div class="email-popup-overlay" id="emailPopupOverlay">
+  <div class="email-popup">
+    <button class="close-popup" onclick="closeEmailPopup()" aria-label="Close email popup">×</button>
+    <h3>Send Us an Email</h3>
+    <p>Enter your details and message below. This will send directly to kariukipeter9419@gmail.com.</p>
+    <form id="emailPopupForm">
+      <input type="text" id="popup-name" name="name" placeholder="Your Name" required>
+      <input type="email" id="popup-email" name="email" placeholder="Your Email" required>
+      <input type="text" id="popup-subject" name="subject" placeholder="Subject" required>
+      <textarea id="popup-message" name="message" placeholder="Write your message here..." required></textarea>
+      <button type="submit" class="submit-email">Send Email</button>
+    </form>
+  </div>
+</div>
+
+<!-- Hero -->
+<section class="hero" id="home">
+  <div class="hero-slides">
+    <div class="slide slide-1 active"></div>
+    <div class="slide slide-2"></div>
+    <div class="slide slide-3"></div>
+    <div class="slide slide-4"></div>
+  </div>
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <div class="hero-badge">Laikipia County — Est. Government Hospital</div>
+    <h1>Your Health Is Our<br><span>Sacred Commitment</span></h1>
+    <p>Serving Laikipia, Nyandarua, and neighboring counties with compassionate, affordable, and world-class healthcare.</p>
+    <div class="hero-btns">
+      <a href="#booking" class="btn-primary">Book Appointment</a>
+      <a href="#services" class="btn-outline">Our Services</a>
+    </div>
+  </div>
+  <div class="hero-dots">
+    <button class="dot active" onclick="goToSlide(0)"></button>
+    <button class="dot" onclick="goToSlide(1)"></button>
+    <button class="dot" onclick="goToSlide(2)"></button>
+    <button class="dot" onclick="goToSlide(3)"></button>
+  </div>
+</section>
+
+<!-- Stats Bar -->
+<div class="stats-bar">
+  <div class="stat-item"><div class="stat-num">24/7</div><div class="stat-label">Emergency Care</div></div>
+  <div class="stat-item"><div class="stat-num">50+</div><div class="stat-label">Specialist Doctors</div></div>
+  <div class="stat-item"><div class="stat-num">200+</div><div class="stat-label">Patient Beds</div></div>
+  <div class="stat-item"><div class="stat-num">3</div><div class="stat-label">Counties Served</div></div>
+</div>
+
+<!-- About -->
+<section class="about" id="about">
+  <div class="about-grid">
+    <div class="about-img"></div>
+    <div class="about-text">
+      <p class="section-tag" style="font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--green-light);font-weight:600;display:block;margin-bottom:.5rem;">Who We Are</p>
+      <h2>A Pillar of Health for <span>Nyahururu</span> & Beyond</h2>
+      <p>Nyahururu County Referral Hospital (NCRH) is a premier public healthcare facility located along Nyeri-Nyahururu Road in Laikipia County. We serve as the main referral hospital for Laikipia, Nyandarua, and neighboring counties.</p>
+      <p>We are committed to providing accessible, affordable, and quality healthcare to all. From emergency response to specialized renal dialysis, our departments work round-the-clock to ensure every patient receives the care they deserve.</p>
+      <p><strong style="color:var(--green-dark);">Our Mission:</strong> To deliver compassionate, evidence-based healthcare that improves the quality of life for every person we serve.</p>
+      <div class="ceo-card">
+        <div class="ceo-avatar">PW</div>
+        <div class="ceo-info">
+          <strong>Dr. Patrick Waihenya</strong>
+          <span>Chief Executive Officer, NCRH</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Services -->
+<section class="services" id="services">
+  <div class="section-header">
+    <span class="section-tag">What We Offer</span>
+    <h2>Our Medical Services</h2>
+    <p>Comprehensive healthcare solutions delivered by experienced medical professionals across multiple specialties.</p>
+    <div class="divider"></div>
+  </div>
+  <div class="services-grid">
+    <div class="service-card">
+      <div class="service-icon">🚨</div>
+      <h3>24/7 Emergency Department</h3>
+      <p>Fully equipped emergency department ready to handle critical and life-threatening medical situations at any hour.</p>
+    </div>
+    <div class="service-card">
+      <div class="service-icon">🫀</div>
+      <h3>Dialysis & Renal Care</h3>
+      <p>State-of-the-art dialysis equipment and specialist kidney care services for patients with renal conditions.</p>
+    </div>
+    <div class="service-card">
+      <div class="service-icon">🏥</div>
+      <h3>Internal Medicine</h3>
+      <p>Specialist physicians handling complex internal medical conditions, diagnosis, and long-term management.</p>
+    </div>
+    <div class="service-card">
+      <div class="service-icon">👶</div>
+      <h3>Maternity & Newborn Care</h3>
+      <p>Safe delivery services and comprehensive newborn care including EMTCT for HIV prevention for mothers and babies.</p>
+    </div>
+    <div class="service-card">
+      <div class="service-icon">🧠</div>
+      <h3>Mental Health Services</h3>
+      <p>Specialized mental health care including vocational and medical rehabilitation centers for holistic wellness.</p>
+    </div>
+    <div class="service-card">
+      <div class="service-icon">🌍</div>
+      <h3>Community Health</h3>
+      <p>Community medicine outreach programs, health education, and preventive care for all populations in our catchment area.</p>
+    </div>
+    <div class="service-card">
+      <div class="service-icon">💉</div>
+      <h3>HIV/AIDS Care & Prevention</h3>
+      <p>Comprehensive HIV risk reduction services, testing, treatment, and care including priority population programs.</p>
+    </div>
+    <div class="service-card">
+      <div class="service-icon">👁️</div>
+      <h3>Youth-Friendly Services</h3>
+      <p>Dedicated services tailored for young people, promoting health, reproductive wellness, and youth development.</p>
+    </div>
+    <div class="service-card">
+      <div class="service-icon">🔬</div>
+      <h3>Laboratory & Diagnostics</h3>
+      <p>Modern laboratory services providing fast, accurate test results to support diagnosis and treatment decisions.</p>
+    </div>
+  </div>
+</section>
+
+<!-- Booking Form -->
+<section class="booking" id="booking">
+  <div class="section-header">
+    <span class="section-tag">Skip the Queue</span>
+    <h2>Book Your Appointment Online</h2>
+    <p style="color:rgba(255,255,255,0.65);">Our specialist clinics run throughout the week. Fill in your details and we will confirm your appointment.</p>
+    <div class="divider"></div>
+  </div>
+
+  <div class="booking-form">
+    <form id="appointmentForm" class="form-embed" style="background:#111;padding:1.4rem;border-radius:16px;display:grid;gap:1rem;">
+      <div class="form-row">
+        <div class="form-group">
+          <label for="patientName">Full name</label>
+          <input id="patientName" name="patientName" type="text" placeholder="Enter patient name" required>
+        </div>
+        <div class="form-group">
+          <label for="patientPhone">Phone number</label>
+          <input id="patientPhone" name="patientPhone" type="tel" placeholder="e.g. +254 712 345 678" required>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="patientEmail">Email</label>
+          <input id="patientEmail" name="patientEmail" type="email" placeholder="patient@example.com" required>
+        </div>
+        <div class="form-group">
+          <label for="service">Department / Service</label>
+          <select id="service" name="service" required>
+            <option value="">Select a service</option>
+            <option>Emergency Care</option>
+            <option>Dialysis & Renal Care</option>
+            <option>Internal Medicine</option>
+            <option>Maternity & Newborn</option>
+            <option>Mental Health</option>
+            <option>Laboratory & Diagnostics</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="appointmentDate">Preferred date</label>
+          <input id="appointmentDate" name="appointmentDate" type="date" required>
+        </div>
+        <div class="form-group">
+          <label for="appointmentTime">Preferred time</label>
+          <select id="appointmentTime" name="appointmentTime" required>
+            <option value="">Select time</option>
+            <option>08:00 AM</option>
+            <option>09:00 AM</option>
+            <option>10:30 AM</option>
+            <option>12:00 PM</option>
+            <option>02:00 PM</option>
+            <option>04:00 PM</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="notes">Notes</label>
+        <textarea id="notes" name="notes" placeholder="Briefly describe your concern or request"></textarea>
+      </div>
+      <button type="submit" class="submit-btn">Save Appointment</button>
+      <div id="formMsg" class="form-msg" role="status"></div>
+    </form>
+  </div>
+</section>
+
+<section class="booking" id="status-track" style="padding-top: 0.2rem;">
+  <div class="booking-form" style="max-width: 900px; margin: 0 auto;">
+    <div class="status-card">
+      <h3>Track your appointment status</h3>
+      <p>After an admin updates your booking, you can check the current status here using the email address or phone number you used when booking.</p>
+      <div class="status-check-row">
+        <input id="statusLookupInput" type="text" placeholder="Enter your email or phone number" aria-label="Email or phone number">
+        <button id="statusLookupBtn" type="button">Check status</button>
+      </div>
+      <div id="statusResult" class="status-result" role="status" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<!-- Contact -->
+<section class="contact" id="contact">
+  <div class="section-header">
+    <span class="section-tag">Find Us</span>
+    <h2>Contact & Location</h2>
+    <div class="divider"></div>
+  </div>
+  <div class="contact-grid">
+    <div class="contact-info">
+      <h3>Get In Touch</h3>
+      <div class="contact-item">
+        <div class="contact-icon">📍</div>
+        <div>
+          <strong>Physical Address</strong>
+          <p>Nyeri-Nyahururu Road, Igwamiti<br>Laikipia West, Laikipia County, Kenya</p>
+        </div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-icon">📞</div>
+        <div>
+          <strong>Phone</strong>
+          <p><a href="tel:+254721721109">+254 721 721109</a></p>
+        </div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-icon">🏛️</div>
+        <div>
+          <strong>County Website</strong>
+          <p><a href="https://laikipia.go.ke" target="_blank">laikipia.go.ke</a></p>
+        </div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-icon">⏰</div>
+        <div>
+          <strong>Operating Hours</strong>
+          <p>Open 24 Hours, 7 Days a Week<br>Emergency Department: Always Open</p>
+        </div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-icon">🏥</div>
+        <div>
+          <strong>Hospital Type</strong>
+          <p>Level 5 County Referral Hospital<br>Public — Ministry of Health</p>
+        </div>
+      </div>
+    </div>
+    <div class="map-container">
+      <iframe loading="lazy"
+        src="https://maps.google.com/maps?q=Nyahururu%20County%20Referral%20Hospital%2C%20Nyahururu%2C%20Kenya&z=15&output=embed"
+        allowfullscreen="" loading="lazy"
+        referrerpolicy="no-referrer-when-downgrade">
+      </iframe>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <div class="nav-logo" style="margin-bottom:0.5rem;">
+        <div class="logo-icon">N</div>
+        <div class="logo-text">
+          <strong>NCRH</strong>
+          <span style="color:var(--gold)">We Listen, We Care</span>
+        </div>
+      </div>
+      <p>Nyahururu County Referral Hospital — Committed to delivering accessible, compassionate, and quality healthcare to all residents of Laikipia and beyond.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Quick Links</h4>
+      <ul>
+        <li><a href="#about">About NCRH</a></li>
+        <li><a href="#services">Our Services</a></li>
+        <li><a href="#booking">Book Appointment</a></li>
+        <li><a href="#contact">Contact Us</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Departments</h4>
+      <ul>
+        <li><a href="#services">Emergency Dept</a></li>
+        <li><a href="#services">Renal / Dialysis</a></li>
+        <li><a href="#services">Maternity</a></li>
+        <li><a href="#services">Mental Health</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2024 Nyahururu County Referral Hospital. All rights reserved. | Laikipia County Government | <a href="https://laikipia.go.ke" style="color:var(--gold)">laikipia.go.ke</a></p>
+  </div>
+</footer>
+
+<div id="notificationToast" class="notification-toast" role="status" aria-live="polite"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-analytics-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-auth-compat.js"></script>
+<script>
+  // ===== FIREBASE INIT =====
+  const firebaseConfig = {
+    apiKey: "AIzaSyDDMdJqg_1MsmDlPKPhEsybSw1WFxqYbaY",
+    authDomain: "ncrh-b3b79.firebaseapp.com",
+    projectId: "ncrh-b3b79",
+    storageBucket: "ncrh-b3b79.firebasestorage.app",
+    messagingSenderId: "1064960262061",
+    appId: "1:1064960262061:web:6ccf29ee73453befb52b24",
+    measurementId: "G-2HMYKDWYRG"
+  };
+
+  firebase.initializeApp(firebaseConfig);
+  firebase.analytics();
+  const db = firebase.firestore();
+
+  const appointmentForm = document.getElementById('appointmentForm');
+  const formMsg = document.getElementById('formMsg');
+  const statusLookupBtn = document.getElementById('statusLookupBtn');
+  const statusLookupInput = document.getElementById('statusLookupInput');
+  const statusResult = document.getElementById('statusResult');
+
+  function showNotification(message, type = 'info') {
+    const toast = document.getElementById('notificationToast');
+    if (!toast) return;
+
+    toast.textContent = message;
+    toast.classList.remove('show', 'success', 'error');
+    toast.classList.add('show', type);
+
+    clearTimeout(showNotification.timer);
+    showNotification.timer = setTimeout(() => {
+      toast.classList.remove('show');
+    }, 3800);
+  }
+
+  async function lookupAppointmentStatus() {
+    const queryText = (statusLookupInput.value || '').trim().toLowerCase();
+
+    if (!queryText) {
+      showNotification('Enter your email or phone number to check the status.', 'error');
+      return;
+    }
+
+    statusLookupBtn.disabled = true;
+    statusLookupBtn.textContent = 'Checking...';
+    statusResult.className = 'status-result';
+    statusResult.innerHTML = '';
+
+    try {
+      const emailQuery = db.collection('appointments').where('patientEmail', '==', queryText).limit(1).get();
+      const phoneQuery = db.collection('appointments').where('patientPhone', '==', queryText).limit(1).get();
+      const [emailSnap, phoneSnap] = await Promise.all([emailQuery, phoneQuery]);
+
+      const docs = [...emailSnap.docs, ...phoneSnap.docs];
+      const unique = new Map();
+      docs.forEach((doc) => unique.set(doc.id, doc));
+
+      if (unique.size === 0) {
+        statusResult.classList.add('active');
+        statusResult.innerHTML = '<strong>No appointment found.</strong><p style="margin-top:6px; color: rgba(255,255,255,0.8);">Double-check the email or phone number you used when booking.</p>';
+        return;
+      }
+
+      const entries = Array.from(unique.values()).sort((a, b) => {
+        const aTime = a.data().createdAt?.toDate ? a.data().createdAt.toDate().getTime() : 0;
+        const bTime = b.data().createdAt?.toDate ? b.data().createdAt.toDate().getTime() : 0;
+        return bTime - aTime;
+      });
+
+      const appointment = entries[0].data();
+      const status = (appointment.status || 'Pending').toLowerCase();
+      const created = appointment.createdAt?.toDate ? appointment.createdAt.toDate() : new Date();
+
+      statusResult.classList.add('active');
+      statusResult.innerHTML = `
+        <div style="display:grid; gap:8px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+            <strong style="font-size:1rem;">${appointment.patientName || 'Patient'}</strong>
+            <span class="status-pill ${status}">${appointment.status || 'Pending'}</span>
+          </div>
+          <p style="color: rgba(255,255,255,0.8); margin:0;">Service: ${appointment.service || 'General appointment'}<br>Preferred date: ${appointment.appointmentDate || 'Not set'} at ${appointment.appointmentTime || 'TBD'}</p>
+          <p style="color: rgba(255,255,255,0.7); font-size:0.92rem; margin:0;">Last updated: ${created.toLocaleString('en-GB')}</p>
+        </div>
+      `;
+      showNotification('Appointment status retrieved successfully.', 'success');
+    } catch (error) {
+      console.error('Status lookup failed:', error);
+      statusResult.classList.add('active');
+      statusResult.innerHTML = '<strong>Unable to check the status right now.</strong><p style="margin-top:6px; color: rgba(255,255,255,0.8);">Please try again in a moment.</p>';
+      showNotification('Unable to retrieve appointment status right now.', 'error');
+    } finally {
+      statusLookupBtn.disabled = false;
+      statusLookupBtn.textContent = 'Check status';
+    }
+  }
+
+  if (statusLookupBtn) {
+    statusLookupBtn.addEventListener('click', lookupAppointmentStatus);
+    statusLookupInput.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        lookupAppointmentStatus();
+      }
+    });
+  }
+
+  if (appointmentForm) {
+    appointmentForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+
+      const submitBtn = appointmentForm.querySelector('.submit-btn');
+      const originalText = submitBtn.textContent;
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Saving...';
+      formMsg.className = 'form-msg';
+
+      try {
+        await db.collection('appointments').add({
+          patientName: appointmentForm.patientName.value.trim(),
+          patientPhone: appointmentForm.patientPhone.value.trim(),
+          patientEmail: appointmentForm.patientEmail.value.trim().toLowerCase(),
+          service: appointmentForm.service.value,
+          appointmentDate: appointmentForm.appointmentDate.value,
+          appointmentTime: appointmentForm.appointmentTime.value,
+          notes: appointmentForm.notes.value.trim(),
+          status: 'Pending',
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+
+        appointmentForm.reset();
+        formMsg.textContent = '✅ Your appointment has been sent successfully. Thank you for choosing us.';
+        formMsg.className = 'form-msg success';
+        showNotification('Appointment request sent successfully.', 'success');
+      } catch (error) {
+        console.error('Appointment save failed:', error);
+        formMsg.textContent = '⚠️ Unable to save appointment right now. Please try again.';
+        formMsg.className = 'form-msg error';
+        showNotification('Unable to save your appointment right now. Please try again.', 'error');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = originalText;
+      }
+    });
+  }
+
+  // ===== HAMBURGER =====
+  const hamburger = document.getElementById('hamburger');
+  const mobileMenu = document.getElementById('mobileMenu');
+  hamburger.addEventListener('click', () => {
+    hamburger.classList.toggle('open');
+    mobileMenu.classList.toggle('open');
+  });
+  function closeMenu() {
+    hamburger.classList.remove('open');
+    mobileMenu.classList.remove('open');
+  }
+
+  function openEmailPopup() {
+    document.getElementById('emailPopupOverlay').classList.add('active');
+  }
+
+  function closeEmailPopup() {
+    document.getElementById('emailPopupOverlay').classList.remove('active');
+  }
+
+  document.getElementById('emailPopupForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+
+    const form = e.currentTarget;
+    const submitBtn = form.querySelector('.submit-email');
+    const originalText = submitBtn.textContent;
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Sending...';
+
+    try {
+      const formData = new FormData(form);
+      formData.set('_subject', `Website enquiry: ${formData.get('subject') || 'Message from site'}`);
+      formData.set('_replyto', formData.get('email') || '');
+      formData.set('_template', 'table');
+
+      const response = await fetch('https://formsubmit.co/ajax/kariukipeter9419@gmail.com', {
+        method: 'POST',
+        body: formData
+      });
+
+      if (!response.ok) {
+        throw new Error('Unable to send message.');
+      }
+
+      form.reset();
+      closeEmailPopup();
+      showNotification('Your message has been sent successfully.', 'success');
+    } catch (error) {
+      showNotification('Sorry, we could not send your message right now. Please try again.', 'error');
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = originalText;
+    }
+  });
+
+  const bookingForm = document.getElementById('bookingForm');
+  if (bookingForm) {
+    const dateInput = document.getElementById('f-date');
+    const today = new Date().toISOString().split('T')[0];
+    dateInput.setAttribute('min', today);
+
+    bookingForm.addEventListener('submit', function(e) {
+      e.preventDefault();
+      const submitBtn = document.querySelector('.submit-btn');
+      const msg = document.getElementById('formMsg');
+      submitBtn.textContent = 'Submitting...';
+      submitBtn.disabled = true;
+      msg.className = 'form-msg';
+
+      setTimeout(() => {
+        msg.textContent = '✅ Appointment request received! Our team will contact you shortly to confirm.';
+        msg.className = 'form-msg success';
+        bookingForm.reset();
+        submitBtn.textContent = '📅 Submit Appointment Request';
+        submitBtn.disabled = false;
+      }, 900);
+    });
+  }
+
+  // ===== HERO SLIDESHOW =====
+  let currentSlide = 0;
+  const slides = document.querySelectorAll('.slide');
+  const dots = document.querySelectorAll('.dot');
+  function goToSlide(n) {
+    slides[currentSlide].classList.remove('active');
+    dots[currentSlide].classList.remove('active');
+    currentSlide = n;
+    slides[currentSlide].classList.add('active');
+    dots[currentSlide].classList.add('active');
+  }
+  setInterval(() => { goToSlide((currentSlide + 1) % slides.length); }, 5000);
+
+  // ===== NAVBAR SCROLL EFFECT =====
+  window.addEventListener('scroll', () => {
+    const nav = document.querySelector('nav');
+    if (window.scrollY > 50) {
+      nav.style.background = 'rgba(10, 30, 16, 0.98)';
+    } else {
+      nav.style.background = 'rgba(10, 30, 16, 0.95)';
+    }
+  });
+</script>
+</body>
+</html>
